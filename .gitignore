@@ -4,3 +4,7 @@ _antigos/
 .env
 __pycache__/
 .pytest_cache/
+*.db
+*.log
+# Comentarios internos: fica so no computador
+docs/PLANEJAMENTO.md

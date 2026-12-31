@@ -13,6 +13,9 @@ Rode sempre-ligado.bat e escolha L. O sistema liga com o Windows, sem janela, e 
 ícone aparece na área de trabalho. Para desligar, rode de novo e escolha D.
 Se não abrir, o motivo está em instance\servidor.log.
 
+ENVIAR PARA O GITHUB
+Rode enviar-github.bat, confira a lista e aperte S. O repositório é público.
+
 ANTES DE UMA DEMONSTRAÇÃO
 Entre como admin, em Administração, aba Prazos e meta, e clique em "Refazer exemplo".
 

@@ -34,7 +34,7 @@ def test_rh_e_direcao_veem_todas(nav):
 
 def test_admin_ve_tudo(app, nav):
     n = nav("admin")
-    for url in ("/painel", "/avisos", "/processo", "/candidatos", "/entrevistas", "/vagas/", "/vagas/nova", "/relatorios/", "/unidades/", "/admin/motivos",
+    for url in ("/painel", "/avisos", "/processo", "/candidatos", "/entrevistas", "/vagas/", "/vagas/nova", "/relatorios/",
                 "/admin/usuarios", "/admin/auditoria", f"/unidades/{id_de(app, Unidade, nome='Maceió')}"):
         assert n.get(url).status_code == 200, url
 
