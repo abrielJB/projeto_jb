@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Motivos{% endblock %}
+{% block conteudo %}
+<h1>Administração</h1>{{ m.abas_config() }}<p>Aparecem ao encerrar um processo e são contados nos relatórios. Lista provisória, até o RH confirmar.</p>
+<div class="dupla">{% for chave, titulo, lista in grupos %}<section class="cartao"><h2>{{ titulo }}</h2>
+{% for x in lista %}<form method="post" class="linha item"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ x.id }}"><input name="nome" value="{{ x.nome }}" maxlength="80" aria-label="Motivo" required><label class="marcar"><input type="checkbox" name="ativo" {{ 'checked' if x.ativo }}>Em uso</label><button>Salvar</button></form>{% endfor %}
+<form method="post" class="linha item"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="situacao" value="{{ chave }}"><input name="nome" maxlength="80" placeholder="Novo motivo" aria-label="Novo motivo de {{ titulo|lower }}" required><button class="principal">Adicionar</button></form></section>{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% from '_icones.html' import icone %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}Início{% endblock %} | JB RH Intelligence</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='painel.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+{% set completo = g.usuario and not g.usuario.trocar_senha %}
+<body class="{{ 'com-menu' if completo }} {{ 'recolhido' if request.cookies.get('menu') == 'recolhido' }} {% block classe %}{% endblock %}">
+{% if completo %}
+<aside>
+  <p class="marca"><b>JB</b><span>RH Intelligence<small>Gestão de pessoas</small></span></p>
+  <nav aria-label="Principal">
+    {% macro item(rota, nome, figura, grupo=()) %}<a href="{{ url_for(rota) }}" title="{{ nome }}" {% if request.endpoint == rota or request.endpoint in grupo %}aria-current="page"{% endif %}>{{ icone(figura) }}<span>{{ nome }}</span></a>{% endmacro %}
+    {{ item('painel.painel', 'Painel', 'painel') }}
+    {% if g.usuario.perfil != 'direcao' %}
+    {{ item('processo.quadro', 'Processo seletivo', 'processo', ('processo.lista', 'processo.novo', 'processo.ver', 'processo.editar', 'entrevistas.agenda')) }}
+    {{ item('vagas.lista', 'Vagas', 'vagas', ('vagas.ver', 'vagas.nova', 'vagas.editar')) }}{% endif %}
+    {{ item('unidades.comparar', 'Unidades', 'unidades', ('unidades.ver',)) }}
+    {{ item('relatorios.ver', 'Relatórios', 'relatorios') }}
+    {% if g.usuario.perfil == 'admin' %}{{ item('admin.usuarios', 'Administração', 'admin', ('admin.novo_usuario', 'admin.editar_usuario', 'admin.nova_senha', 'admin.prazos', 'admin.unidades', 'admin.documentos', 'admin.motivos', 'admin.auditoria')) }}{% endif %}
+  </nav>
+</aside>
+{% endif %}
+<div class="corpo">
+{% if g.usuario %}
+<header class="barra">
+  {% if completo %}<button type="button" id="recolher" class="simples" aria-label="Recolher ou abrir o menu">{{ icone('menu') }}</button>
+  {% if g.usuario.perfil != 'direcao' %}{% set avisos = quantidade_avisos() %}
+  <form class="busca" action="{{ url_for('processo.lista') }}" role="search">{{ icone('busca') }}<input type="hidden" name="situacao" value="todas"><input type="search" name="q" placeholder="Buscar candidato ou cargo" aria-label="Buscar candidato ou cargo"></form>
+  <a class="simples sino" href="{{ url_for('entrevistas.avisos') }}" aria-label="Avisos: {{ avisos }}" title="Avisos">{{ icone('sino') }}{% if avisos %}<b>{{ avisos }}</b>{% endif %}</a>{% endif %}{% endif %}
+  <form method="post" action="{{ url_for('acesso.sair') }}" class="quem"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span>{{ g.usuario.nome }}<small>{{ g.usuario.perfil_nome }}{% if completo %} · <a href="{{ url_for('acesso.minha_senha') }}">Trocar senha</a>{% endif %}</small></span>
+    <button class="simples" aria-label="Sair" title="Sair">{{ icone('sair') }}</button></form>
+</header>
+{% endif %}
+<main>
+  {% if not config.PRODUCAO %}<p class="demo">AMBIENTE DE TESTE. Não cadastre dados reais.</p>{% endif %}
+  {% for tipo, msg in get_flashed_messages(with_categories=true) %}<p class="aviso {{ tipo }}" role="alert">{{ msg }}</p>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

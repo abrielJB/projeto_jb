@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Prazos e meta{% endblock %}
+{% block conteudo %}
+<h1>Administração</h1>{{ m.abas_config() }}<p>Estes valores definem o que aparece como atrasado. Os iniciais são provisórios.</p>
+<form method="post" class="cartao"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h2>Limite de dias por etapa</h2><div class="dupla">{% for e in etapas %}<label>{{ e.nome }}<input type="number" min="1" name="etapa_{{ e.id }}" value="{{ e.limite_dias }}" required></label>{% endfor %}</div>
+<h2>Geral</h2><div class="dupla"><label>Meta de contratações por mês<input type="number" min="1" name="meta_mes" value="{{ atuais.meta_mes }}" required></label><label>Prazo sugerido para vaga nova (dias)<input type="number" min="1" name="prazo_vaga" value="{{ atuais.prazo_vaga }}" required></label><label>Guardar dados de candidatos por (dias)<input type="number" min="1" name="retencao_dias" value="{{ atuais.retencao_dias }}" required></label></div>
+<p class="dica">O prazo sugerido vale para vagas novas. As já abertas mantêm o próprio prazo.</p><button class="principal">Salvar</button></form>
+{% if not config.PRODUCAO %}<form method="post" action="{{ url_for('admin.refazer_exemplo') }}" class="cartao" data-confirma="Isto apaga todas as vagas e todos os candidatos deste computador e recria o exemplo. Continuar?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Exemplo para demonstração</h2><p>Recria vagas, candidatos e entrevistas fictícias com datas de hoje. Usuários, senhas, prazos e meta não mudam.</p><button>Refazer exemplo</button></form>{% endif %}
+{% endblock %}

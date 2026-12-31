@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block titulo %}Unidades{% endblock %}{% block classe %}{{ 'num' if g.usuario.eh_rh }}{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>Unidades</h1><form class="filtros"><select name="periodo" data-auto aria-label="Período das contratações">{% for p in (30, 90, 180) %}<option value="{{ p }}" {{ 'selected' if p == periodo }}>Últimos {{ p }} dias</option>{% endfor %}</select><button type="button" id="ver-numeros">Mostrar números</button></form></div>
+{% if linhas %}<div class="comparativo">{% for chave, nome, cor in medidas %}{% set mx = [linhas|map(attribute=chave)|max, 1]|max %}
+<section class="cartao"><h2>{{ nome }}</h2>{% for l in linhas %}<a class="comp" href="{{ url_for('unidades.ver', id_=l.id) }}" data-dica="{{ l.nome }}&#10;{{ nome }}: {{ l[chave] }}"><span>{{ l.nome }}<b class="n">{{ l[chave] }}</b></span><svg class="pista fina" aria-hidden="true"><rect class="{{ cor }}" width="{{ l[chave] / mx * 100 }}%" height="100%"/></svg></a>{% endfor %}</section>{% endfor %}</div>
+<div class="leg"><span><i class="x"></i>Precisa de atenção</span><span><i class="c"></i>Contratações nos últimos {{ periodo }} dias</span><span><i></i>Situação de hoje</span></div>
+{% else %}<p>Nenhuma unidade liberada para você.</p>{% endif %}
+{% endblock %}

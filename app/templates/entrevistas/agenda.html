@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Entrevistas{% endblock %}{% block classe %}larga{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>Processo seletivo</h1></div>{{ m.abas_processo() }}
+<div class="filtros">
+  {% for k, n in (('dia', 'Dia'), ('semana', 'Semana'), ('mes', 'Mês')) %}<a class="botao {{ 'ativo' if ver == k }}" href="{{ url_for('entrevistas.agenda', ver=k, data=base, unidade=unidade) }}">{{ n }}</a>{% endfor %}
+  <a class="botao" href="{{ url_for('entrevistas.agenda', ver=ver, data=a.antes, unidade=unidade) }}" aria-label="Anterior">‹</a>
+  <a class="botao" href="{{ url_for('entrevistas.agenda', ver=ver, unidade=unidade) }}">Hoje</a>
+  <a class="botao" href="{{ url_for('entrevistas.agenda', ver=ver, data=a.depois, unidade=unidade) }}" aria-label="Próximo">›</a>
+  <h2 class="periodo">{{ a.titulo }}</h2>
+  <form><input type="hidden" name="ver" value="{{ ver }}"><input type="hidden" name="data" value="{{ base }}">{{ m.escolha('unidade', 'Todas as unidades', unidades, unidade) }}</form>
+</div>
+<div class="rola"><div class="agenda {{ ver }}">
+{% for d in a.dias %}<section class="{{ 'hoje' if d.hoje }} {{ 'fora' if d.fora }}"><h3>{% if ver != 'dia' %}<a href="{{ url_for('entrevistas.agenda', ver='dia', data=d.data, unidade=unidade) }}">{{ d.semana }} {{ d.data.day }}</a>{% else %}{{ d['itens']|length }} entrevista{{ 's' if d['itens']|length != 1 }}{% endif %}</h3>
+{% for e in d['itens'] %}{% set atrasada = e.situacao == 'marcada' and e.marcada_para < agora %}<a class="evento {{ 'atrasada' if atrasada else e.situacao }}" href="{{ url_for('processo.ver', id_=e.candidatura_id, _anchor='entrevistas') }}" data-dica="{{ e.candidatura.candidato.nome }}&#10;{{ e.marcada_para|data_hora }}&#10;{{ e.tipo_nome }}, {{ e.formato_nome|lower }}&#10;{{ e.candidatura.vaga.cargo }}, {{ e.candidatura.vaga.unidade.nome }}&#10;Com {{ e.entrevistador.nome }}&#10;{{ 'Falta registrar o resultado' if atrasada else e.situacao_nome }}"><b>{{ e.marcada_para|hora }}</b> {{ e.candidatura.candidato.nome }}{% if ver != 'mes' %}<small>{{ e.candidatura.vaga.cargo }} · {{ e.formato_nome }}</small>{% endif %}{% if ver == 'dia' %}<small>{{ e.tipo_nome }} com {{ e.entrevistador.nome }}{{ ' · ' ~ e.local if e.local }}</small>{% endif %}</a>{% endfor %}</section>{% endfor %}
+</div></div>
+<div class="leg"><span><i class="c"></i>Marcada</span><span><i class="x"></i>Falta o resultado</span><span><i class="v"></i>Realizada</span><span><i></i>Cancelada ou faltou</span></div>
+{% endblock %}

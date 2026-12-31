@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% block titulo %}Vaga{% endblock %}
+{% block conteudo %}
+<h1>{{ 'Editar vaga' if v.id else 'Nova vaga' }}</h1>
+<form method="post" class="cartao"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Cargo<input name="cargo" value="{{ v.cargo }}" maxlength="120" required></label>
+<div class="dupla">
+<label>Setor<select name="setor" required><option value="">Escolha</option>{% for s in setores %}<option {{ 'selected' if s == v.setor }}>{{ s }}</option>{% endfor %}</select></label>
+<label>Unidade<select name="unidade" required><option value="">Escolha</option>{% for u in unidades %}<option value="{{ u.id }}" {{ 'selected' if u.id == v.unidade_id }}>{{ u.nome }}</option>{% endfor %}</select></label>
+<label>Supervisor responsável<select name="supervisor"><option value="">Definir depois</option>{% for s in supervisores %}<option value="{{ s.id }}" {{ 'selected' if s.id == v.supervisor_id }}>{{ s.nome }} · {{ s.unidades|map(attribute='nome')|join(', ') }}</option>{% endfor %}</select></label>
+<label>Quantidade de posições<input type="number" name="quantidade" min="1" max="999" value="{{ v.quantidade }}" required></label>
+<label>Prazo para preencher (dias)<input type="number" name="prazo_dias" min="1" max="999" value="{{ v.prazo_dias }}" required></label>
+<label>Mínimo de candidatos em processo<input type="number" name="minimo_candidatos" min="1" max="999" value="{{ v.minimo_candidatos }}" required></label>
+</div>
+<label>Requisitos<textarea name="requisitos" rows="4" maxlength="4000">{{ v.requisitos or '' }}</textarea></label>
+{% if v.id %}<label>Situação<select name="situacao">{% for k, n in situacoes.items() %}<option value="{{ k }}" {{ 'selected' if k == v.situacao }}>{{ n }}</option>{% endfor %}</select></label>{% endif %}
+<button class="principal">Salvar</button> <a href="{{ url_for('vagas.ver', id_=v.id) if v.id else url_for('vagas.lista') }}">Cancelar</a></form>
+{% endblock %}

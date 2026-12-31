@@ -1,0 +1,60 @@
+{% extends 'base.html' %}{% block titulo %}Painel{% endblock %}
+{% block classe %}{{ 'num' if g.usuario.eh_rh }}{% endblock %}
+{% macro cartao_vaga(v, mx) %}
+<div class="vg" data-dica="{{ v.cargo }}, {{ v.unidade }}&#10;Aberta há {{ v.idade|dias }}&#10;Prazo: {{ v.prazo|dias }}{% if v.excesso > 0 %}&#10;Atraso: {{ v.excesso|dias }}{% endif %}&#10;Parada nesta etapa há {{ v.parado|dias }}">
+  <div><b>{{ v.cargo }}</b><small>{{ v.unidade }}<span class="n"> · {{ v.idade|dias }} de {{ v.prazo }}</span></small></div>
+  {% set x = [v.excesso, 0]|max %}{% set d = v.idade - x %}
+  <svg class="pista" aria-hidden="true"><rect width="{{ d / mx * 100 }}%" height="100%"/>{% if x %}<rect class="x" x="{{ d / mx * 100 }}%" width="{{ x / mx * 100 }}%" height="100%"/>{% endif %}<line x1="{{ v.prazo / mx * 100 }}%" x2="{{ v.prazo / mx * 100 }}%" y1="-4" y2="24"/></svg>
+  <div><b>{{ v.dono }}</b><small>{{ v.etapa }}{% if v.poucos and v.etapa != 'Sem candidatos' %} · poucos candidatos{% endif %}</small></div>
+</div>
+{% endmacro %}
+{% block conteudo %}
+{% set t, a = d.abertas|length, d.atrasadas|length %}
+<form class="filtros">
+  {% if origem %}<input type="hidden" name="ver" value="origem">{% endif %}
+  <a class="botao {{ '' if origem else 'ativo' }}" href="{{ url_for('painel.painel', unidade=unidade, periodo=periodo) }}">Atrasos</a>
+  <a class="botao {{ 'ativo' if origem }}" href="{{ url_for('painel.painel', unidade=unidade, periodo=periodo, ver='origem') }}">Origem dos candidatos</a>
+  <select name="unidade" data-auto aria-label="Unidade"><option value="">{{ 'Suas unidades' if g.usuario.perfil == 'supervisor' else 'Todas as unidades' }}</option>{% for u in unidades %}<option value="{{ u.id }}" {{ 'selected' if u.id == unidade }}>{{ u.nome }}</option>{% endfor %}</select>
+  <select name="periodo" data-auto aria-label="Período" class="{{ '' if origem else 'n' }}">{% for p in (30, 90, 180) %}<option value="{{ p }}" {{ 'selected' if p == periodo }}>Últimos {{ p }} dias</option>{% endfor %}</select>
+  <button type="button" id="ver-numeros">Mostrar números</button><noscript><button>Filtrar</button></noscript>
+</form>
+{% if origem %}
+<h1 class="hero">De onde vêm os candidatos e os contratados</h1>
+<section class="cartao">
+  {% set mo = d.origens|map(attribute='n')|max if d.origens else 1 %}
+  {% for o in d.origens %}<div class="or" data-dica="{{ o.nome }}&#10;Candidatos: {{ o.n }}&#10;Contratados: {{ o.contratados }}"><div><b>{{ o.nome }}</b><small class="n">{{ o.contratados }} de {{ o.n }} contratados</small></div>
+  <div><svg class="pista fina" aria-hidden="true"><rect width="{{ o.n / mo * 100 }}%" height="100%"/></svg><svg class="pista fina" aria-hidden="true"><rect class="c" width="{{ o.contratados / mo * 100 }}%" height="100%"/></svg></div></div>
+  {% else %}<p>Nenhum candidato inscrito no período.</p>{% endfor %}
+  <div class="leg"><span><i></i>Inscritos nos últimos {{ periodo }} dias</span><span><i class="c"></i>Destes, já contratados</span></div>
+</section>
+{% else %}
+<h1 class="hero">{% if not t %}Nenhuma vaga aberta.{% elif a %}<em>{{ a }} de {{ t }} {{ 'vaga passou' if t == 1 else 'vagas passaram' }} do prazo.</em>{% else %}{{ 'A única vaga aberta está' if t == 1 else 'As %d vagas abertas estão'|format(t) }} no prazo.{% endif %}
+{% if t %}{% if d.gargalo %}O maior gargalo é {{ d.gargalo.nome }}.{% else %}Nenhuma etapa passou do limite.{% endif %}{% endif %}</h1>
+<section class="cartao n"><h2>Em números</h2><p class="sub">Resultados dos últimos {{ periodo }} dias. Candidatos, em processo e posições abertas mostram o total de hoje.</p>
+  <div class="numeros">{% for nome, n in d.numeros.items() %}<div><b>{{ n }}</b><span>{{ nome }}</span></div>{% endfor %}</div></section>
+<div class="duo">
+  <section class="cartao"><h2>Vagas abertas</h2><p class="sub">Cada quadrado é uma vaga.</p>
+    <div class="pecas" role="img" aria-label="{{ a }} de {{ t }} vagas fora do prazo">{% for v in d.abertas %}<i class="{{ 'x' if v.excesso > 0 }}" data-dica="{{ v.cargo }}, {{ v.unidade }}&#10;{% if v.excesso > 0 %}{{ v.excesso|dias }} de atraso{% elif v.excesso == 0 %}O prazo termina hoje{% else %}Faltam {{ (-v.excesso)|dias }} para o prazo{% endif %}"></i>{% endfor %}</div>
+    <div class="leg"><span><i class="x"></i>Atrasada</span><span><i></i>No prazo</span></div></section>
+  {% set m = d.meses[-1].n %}{% set falta = [(d.meta or 0) - m, 0]|max %}
+  <section class="cartao"><h2>Contratações deste mês</h2><p class="sub">{% if d.meta is none %}Cada círculo é uma contratação.{% elif falta %}Cheio é contratado. Tracejado é o que falta para a meta.{% else %}Meta do mês atingida.{% endif %}</p>
+    {% if m + falta %}<div class="pecas bola" role="img" aria-label="{{ m }} contratados" data-dica="Contratados: {{ m }}{% if d.meta %}&#10;Meta: {{ d.meta }}{% endif %}">{% for _ in range(m) %}<i></i>{% endfor %}{% for _ in range(falta) %}<i class="vazio"></i>{% endfor %}</div>{% else %}<p>Nenhuma ainda.</p>{% endif %}</section>
+</div>
+<section class="cartao"><h2>Quais vagas estão atrasando</h2><p class="sub">Quanto maior o vermelho, maior o atraso. À direita, de quem é a próxima ação.</p>
+  {% if t %}{% set mx = [d.abertas|map(attribute='idade')|max, d.abertas|map(attribute='prazo')|max, 1]|max * 1.02 %}
+  {% set principais = d.abertas if t <= 15 else d.atrasadas %}
+  {% for v in principais %}{{ cartao_vaga(v, mx) }}{% else %}<p>Nenhuma vaga atrasada.</p>{% endfor %}
+  {% if t > 15 %}<details><summary>Ver as vagas no prazo ({{ t - a }})</summary>{% for v in d.abertas if v.excesso <= 0 %}{{ cartao_vaga(v, mx) }}{% endfor %}</details>{% endif %}
+  {% else %}<p>Nenhuma vaga aberta.</p>{% endif %}
+  <div class="leg"><span><i></i>Dentro do prazo</span><span><i class="x"></i>Passou do prazo</span><span><i class="t"></i>Prazo da vaga</span></div></section>
+<div class="duo">
+  <section class="cartao"><h2>Onde os candidatos estão parados hoje</h2><p class="sub">Barra que passa do traço está acima do limite.</p>
+    {% set ns = namespace(m=1) %}{% for e in d.etapas %}{% set ns.m = [ns.m, e.limite, e.media or 0]|max %}{% endfor %}{% set me = ns.m * 1.08 %}
+    {% for e in d.etapas %}{% set pior = d.gargalo and e.nome == d.gargalo.nome %}<div class="et {{ 'pior' if pior }}" data-dica="{{ e.nome }}&#10;{% if e.n %}Média: {{ e.media|dias }}&#10;Limite: {{ e.limite|dias }}&#10;Candidatos: {{ e.n }}{% else %}Ninguém nesta etapa{% endif %}">
+      <p><b>{{ e.nome }}{{ ' · maior gargalo' if pior }}</b><span class="n">{% if e.n %}{{ e.media|dias }} · limite {{ e.limite }}{% else %}ninguém{% endif %}</span></p>
+      <svg class="pista fina" aria-hidden="true"><rect class="{{ 'x' if pior }}" width="{{ (e.media or 0) / me * 100 }}%" height="100%"/><line x1="{{ e.limite / me * 100 }}%" x2="{{ e.limite / me * 100 }}%" y1="-3" y2="17"/></svg></div>{% endfor %}</section>
+  <section class="cartao"><h2>Contratações por mês</h2><p class="sub">{{ 'A linha tracejada é a meta. ' if d.meta }}O mês atual vai até hoje.</p>
+    {% set mm = [d.meses|map(attribute='n')|max, d.meta or 1]|max * 1.1 %}
+    <div class="meses">{% for x in d.meses %}<div data-dica="{{ x.nome }}&#10;Contratações: {{ x.n }}{% if d.meta %}&#10;Meta: {{ d.meta }}{% endif %}"><b class="n">{{ x.n }}</b><svg aria-hidden="true"><rect x="32%" width="36%" y="{{ 100 - x.n / mm * 100 }}%" height="{{ x.n / mm * 100 }}%"/>{% if d.meta %}<line x1="0" x2="100%" y1="{{ 100 - d.meta / mm * 100 }}%" y2="{{ 100 - d.meta / mm * 100 }}%"/>{% endif %}</svg>{{ x.nome }}</div>{% endfor %}</div></section>
+</div>
+{% endif %}{% endblock %}

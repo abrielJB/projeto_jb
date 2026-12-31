@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block titulo %}Editar ficha{% endblock %}
+{% block conteudo %}
+<h1>Editar ficha</h1>
+<form method="post" enctype="multipart/form-data" class="cartao"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Nome<input name="nome" value="{{ f.nome or '' }}" maxlength="120" autocomplete="off" required></label>
+<div class="dupla"><label>Telefone com DDD<input name="telefone" type="tel" value="{{ f.telefone or '' }}" autocomplete="off"></label>
+<label>E-mail<input name="email" type="email" value="{{ f.email or '' }}" autocomplete="off"></label></div>
+<label>Formação<textarea name="formacao" rows="3" maxlength="4000">{{ f.formacao or '' }}</textarea></label>
+<label>Experiência<textarea name="experiencia" rows="5" maxlength="4000">{{ f.experiencia or '' }}</textarea></label>
+<label>{{ 'Trocar currículo' if c.candidato.curriculo else 'Currículo' }} (PDF, JPG ou PNG, até 5 MB)<input type="file" name="curriculo" accept=".pdf,.jpg,.jpeg,.png"></label>
+<p class="dica">O supervisor vê formação e experiência, mas não o contato nem o currículo.</p>
+<button class="principal">Salvar</button> <a href="{{ url_for('processo.ver', id_=c.id) }}">Cancelar</a></form>
+{% endblock %}

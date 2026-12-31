@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block titulo %}Usuário{% endblock %}
+{% block conteudo %}
+<h1>{{ 'Editar usuário' if u.id else 'Novo usuário' }}</h1>
+<form method="post" class="cartao estreito">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Nome<input name="nome" value="{{ u.nome }}" maxlength="120" required></label>
+  <label>E-mail<input type="email" name="email" value="{{ u.email }}" maxlength="160" required></label>
+  <label>Perfil<select name="perfil" required><option value="">Escolha</option>
+    {% for k, n in perfis.items() %}<option value="{{ k }}" {{ 'selected' if u.perfil == k }}>{{ n }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Unidades (só para supervisor)</legend>
+    {% for x in unidades %}<label class="marcar"><input type="checkbox" name="unidades" value="{{ x.id }}" {{ 'checked' if x.id in marcadas }}>{{ x.nome }}</label>{% endfor %}</fieldset>
+  <label class="marcar"><input type="checkbox" name="ativo" {{ 'checked' if u.ativo }}>Pode entrar no sistema</label>
+  <button class="principal">Salvar</button> <a href="{{ url_for('admin.usuarios') }}">Cancelar</a>
+</form>
+{% if u.id and u.id != g.usuario.id %}
+<form method="post" action="{{ url_for('admin.nova_senha', id_=u.id) }}" class="cartao estreito">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <p>Gera uma senha temporária e encerra as sessões abertas dessa pessoa.</p><button>Gerar nova senha</button>
+</form>{% endif %}
+{% endblock %}

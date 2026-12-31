@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Candidatos{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>Processo seletivo</h1>{% if g.usuario.eh_rh %}<a class="botao principal" href="{{ url_for('processo.novo') }}">Inscrever candidato</a>{% endif %}</div>
+{{ m.abas_processo() }}
+<form class="filtros"><input type="search" name="q" value="{{ f.q }}" placeholder="Nome ou cargo" aria-label="Nome ou cargo">{{ m.escolha('unidade', 'Todas as unidades', unidades, f.unidade) }}{{ m.escolha('etapa', 'Todas as etapas', etapas, f.etapa) }}
+<select name="situacao" data-auto aria-label="Situação"><option value="todas">Todas as situações</option>{% for k, n in situacoes.items() %}<option value="{{ k }}" {{ 'selected' if k == f.situacao }}>{{ n }}</option>{% endfor %}</select>
+<select name="ordem" data-auto aria-label="Ordem">{% for k, n in (('parados', 'Mais parados primeiro'), ('recentes', 'Inscritos por último'), ('nome', 'Nome')) %}<option value="{{ k }}" {{ 'selected' if k == f.ordem }}>{{ n }}</option>{% endfor %}</select>
+<label class="marcar linha"><input type="checkbox" name="parados" value="1" data-auto {{ 'checked' if f.parados }}>Só parados</label><button>Buscar</button></form>
+<div class="rola cartao"><table><thead><tr><th>Candidato</th><th>Vaga</th><th>Etapa</th><th>Na etapa há</th><th>Situação</th></tr></thead><tbody>
+{% for c in pagina.items %}{% set n = c.etapa_desde|dias_desde %}<tr><td><a href="{{ url_for('processo.ver', id_=c.id) }}"><b>{{ c.candidato.nome }}</b></a></td><td>{{ c.vaga.cargo }}<small>{{ c.vaga.unidade.nome }}</small></td><td>{{ c.etapa.nome }}</td><td>{% if c.situacao == 'em_processo' %}<span class="{{ 'vermelho' if n > c.etapa.limite_dias }}">{{ n|dias }}</span>{% else %}–{% endif %}</td><td>{{ c.situacao_nome }}</td></tr>
+{% else %}<tr><td colspan="5">Nenhum candidato encontrado.</td></tr>{% endfor %}</tbody></table></div>
+{% set fp = dict(f, parados='1' if f.parados else None) %}{{ m.paginas(pagina, 'processo.lista', fp) }}
+{% endblock %}

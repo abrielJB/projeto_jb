@@ -1,0 +1,12 @@
+<section class="cartao" id="entrevistas"><h2>Entrevistas</h2>
+{% for e in c.entrevistas %}<div class="item"><b>{{ e.tipo_nome }}</b><small>{{ e.marcada_para|data_hora }} · {{ e.entrevistador.nome }} · {{ e.formato_nome }} · {{ e.situacao_nome }}{% if e.nota %} · nota {{ e.nota }} de 5{% endif %}</small>
+{% if e.local %}<p>Local: {{ e.local }}</p>{% endif %}{% if e.parecer %}<p>{{ e.parecer }}</p>{% endif %}
+{% if e.situacao == 'marcada' and pode_registrar(e) %}<details><summary>Registrar resultado</summary><form method="post" action="{{ url_for('entrevistas.resultado', id_=e.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="dupla"><label>Resultado<select name="situacao"><option value="realizada">Realizada</option><option value="faltou">Candidato faltou</option><option value="cancelada">Cancelada</option></select></label>
+<label>Nota (se realizada)<select name="nota"><option value="">Escolha</option>{% for n in range(1, 6) %}<option>{{ n }}</option>{% endfor %}</select></label></div>
+<label>Parecer<textarea name="parecer" rows="2" maxlength="2000"></textarea></label><button class="principal">Salvar resultado</button></form></details>{% endif %}</div>
+{% else %}<p class="sub">Nenhuma entrevista.</p>{% endfor %}
+{% if rh and aberto %}<details><summary>Marcar entrevista</summary><form method="post" action="{{ url_for('entrevistas.marcar', id_=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="dupla"><label>Tipo<select name="tipo">{% for k, n in tipos.items() %}<option value="{{ k }}" {{ 'selected' if k == 'supervisor' and c.etapa.dono == 'supervisor' }}>{{ n }}</option>{% endfor %}</select></label>
+<label>Quem entrevista<select name="entrevistador" required><option value="">Escolha</option>{% for u in entrevistadores %}<option value="{{ u.id }}">{{ u.nome }}</option>{% endfor %}</select></label></div>
+<div class="dupla"><label>Data e hora<input type="datetime-local" name="quando" required></label><label>Formato<select name="formato">{% for k, n in formatos.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></label></div><label>Local ou link (opcional)<input name="local" maxlength="200"></label><button class="principal">Marcar</button></form></details>{% endif %}</section>

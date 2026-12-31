@@ -1,0 +1,12 @@
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+Flask-Migrate>=4.0,<5
+Flask-WTF>=1.2,<2
+argon2-cffi>=23.1
+python-dotenv>=1.0
+psycopg[binary]>=3.2,<4
+tzdata
+openpyxl>=3.1
+reportlab>=4.2
+pypdf>=5
+pytest>=8

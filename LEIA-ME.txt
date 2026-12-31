@@ -1,0 +1,37 @@
+﻿JB RH INTELLIGENCE
+
+ABRIR
+1. Dê dois cliques em iniciar.bat. Se faltar o Python, ele oferece instalar.
+2. O navegador abre em http://127.0.0.1:5000, e o Bloco de Notas mostra os acessos.
+3. Deixe a janela preta aberta. Mudanças nos arquivos entram sozinhas: aperte F5.
+4. Para encerrar, feche a janela preta.
+
+Tudo é FICTÍCIO e fica só neste computador. Não cadastre dados reais.
+
+DEIXAR SEMPRE LIGADO
+Rode sempre-ligado.bat e escolha L. O sistema liga com o Windows, sem janela, e um
+ícone aparece na área de trabalho. Para desligar, rode de novo e escolha D.
+Se não abrir, o motivo está em instance\servidor.log.
+
+ANTES DE UMA DEMONSTRAÇÃO
+Entre como admin, em Administração, aba Prazos e meta, e clique em "Refazer exemplo".
+
+ROTEIRO
+1. direcao: painel com as vagas atrasadas e o maior gargalo.
+2. rh, em janela anônima: em Processo seletivo, arraste um candidato de etapa.
+3. Volte ao painel da direção e aperte F5: os gráficos mudam.
+4. sup.maceio: só aparece Maceió, com os avisos do que espera por ele.
+5. admin, em Administração: mude um limite e veja o painel mudar.
+
+PASTAS
+app         o sistema (modelos: banco; servicos: regras; rotas: páginas)
+docs        planejamento e decisões pendentes
+instance    dados deste computador: banco, acessos e arquivos enviados
+migracoes   histórico de mudanças do banco
+testes      verificação automática
+
+COMANDOS PARA O SERVIDOR (com a variável FLASK_APP=app)
+flask descartar-dados       mostra quantos candidatos passaram do prazo de guarda
+flask descartar-dados --confirmar    remove os dados pessoais deles, sem volta
+flask relatorio-semanal     grava o relatório consolidado em instance/relatorios
+flask criar-admin           cria o primeiro administrador

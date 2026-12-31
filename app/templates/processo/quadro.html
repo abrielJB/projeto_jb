@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Processo seletivo{% endblock %}{% block classe %}larga{% endblock %}
+{% block conteudo %}
+{% set rh = g.usuario.eh_rh %}
+<div class="topo"><h1>Processo seletivo</h1>{% if rh %}<a class="botao principal" href="{{ url_for('processo.novo') }}">Inscrever candidato</a>{% endif %}</div>
+{{ m.abas_processo() }}
+<form class="filtros">{{ m.escolha('unidade', 'Todas as unidades', unidades, f.unidade) }}{{ m.escolha('vaga', 'Todas as vagas', vagas, f.vaga, 'cargo') }}<noscript><button>Filtrar</button></noscript></form>
+<p class="sub">{{ 'Arraste a ficha para mudar de etapa ou clique para abrir. ' if rh }}Vermelho: passou do limite da etapa.</p>
+<div class="quadro">{% for e in etapas %}{% set fichas = itens|selectattr('etapa_id', 'equalto', e.id)|list %}
+<section class="coluna" data-etapa="{{ e.id }}"><h2><span>{{ e.nome }}</span><span>{{ fichas|length }}</span></h2><small>Limite: {{ e.limite_dias|dias }}</small>
+{% for c in fichas %}{% set n = c.etapa_desde|dias_desde %}<a class="ficha {{ 'parada' if n > e.limite_dias }}" href="{{ url_for('processo.ver', id_=c.id) }}" {% if rh %}draggable="true" data-mover="{{ url_for('processo.agir', id_=c.id, acao='mover') }}"{% endif %}><b>{{ c.candidato.nome }}</b><small>{{ c.vaga.cargo }}</small><small class="tempo">{{ 'Entrou hoje' if n == 0 else 'Há ' ~ n|dias }}</small></a>{% endfor %}</section>{% endfor %}</div>
+{% if rh %}<form method="post" id="mover" hidden><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="etapa"><input type="hidden" name="voltar" value="quadro"><input type="hidden" name="unidade" value="{{ f.unidade or '' }}"><input type="hidden" name="vaga" value="{{ f.vaga or '' }}"></form>{% endif %}
+{% endblock %}

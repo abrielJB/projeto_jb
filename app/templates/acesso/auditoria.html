@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Auditoria{% endblock %}
+{% block conteudo %}
+<h1>Administração</h1>{{ m.abas_config() }}
+<div class="rola cartao"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Registro</th></tr></thead><tbody>
+{% for a in pagina.items %}<tr><td>{{ a.em | data_hora }}</td><td>{{ a.usuario.nome if a.usuario else 'Não identificado' }}</td><td>{{ a.acao | replace('_', ' ') | capitalize }}</td><td>{{ a.entidade | capitalize }}{{ ' nº %s' % a.entidade_id if a.entidade_id }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="linha">{% if pagina.has_prev %}<a href="?page={{ pagina.prev_num }}">Mais recentes</a>{% endif %}{% if pagina.has_next %}<a href="?page={{ pagina.next_num }}">Mais antigos</a>{% endif %}</p>
+{% endblock %}

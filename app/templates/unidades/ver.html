@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block titulo %}{{ u.nome }}{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>{{ u.nome }}</h1><span><a class="botao" href="{{ url_for('painel.painel', unidade=u.id) }}">Ver painel</a>{% if g.usuario.perfil != 'direcao' %} <a class="botao" href="{{ url_for('vagas.lista', unidade=u.id) }}">Ver vagas</a>{% endif %}</span></div>
+<section class="cartao"><div class="numeros">{% for chave, nome, cor in medidas %}<div><b class="{{ 'vermelho' if cor == 'x' and linha[chave] }}">{{ linha[chave] }}</b><span>{{ nome }}{{ ' (90 dias)' if chave == 'contratados' }}</span></div>{% endfor %}</div></section>
+<section class="cartao"><h2>Supervisores</h2><p>{{ linha.supervisores|join(', ') or 'Nenhum supervisor definido.' }}</p></section>
+{% endblock %}

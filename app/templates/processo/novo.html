@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block titulo %}Inscrever candidato{% endblock %}
+{% block conteudo %}
+<h1>Inscrever candidato</h1>
+<form method="post" enctype="multipart/form-data" class="cartao estreito"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Vaga<select name="vaga" required><option value="">Escolha</option>{% for v in vagas %}<option value="{{ v.id }}" {{ 'selected' if v.id|string == f.get('vaga') }}>{{ v.cargo }} · {{ v.unidade.nome }}</option>{% endfor %}</select></label>
+<label>Nome<input name="nome" value="{{ f.get('nome', '') }}" maxlength="120" autocomplete="off" required></label>
+<label>Telefone com DDD<input name="telefone" type="tel" value="{{ f.get('telefone', '') }}" autocomplete="off"></label>
+<label>E-mail<input name="email" type="email" value="{{ f.get('email', '') }}" autocomplete="off"></label>
+<label>Origem<select name="origem">{% for o in origens %}<option {{ 'selected' if o == f.get('origem') }}>{{ o }}</option>{% endfor %}</select></label>
+<label>Currículo (opcional, PDF, JPG ou PNG até 5 MB)<input type="file" name="curriculo" accept=".pdf,.jpg,.jpeg,.png"></label>
+<p class="dica">Informe telefone ou e-mail. Não registre CPF nem documentos aqui.</p>
+<button class="principal">Inscrever</button> <a href="{{ url_for('processo.quadro') }}">Cancelar</a></form>
+{% endblock %}

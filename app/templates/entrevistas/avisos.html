@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block titulo %}Avisos{% endblock %}
+{% block conteudo %}
+<h1>Avisos</h1>
+{% for titulo, tipo, itens in grupos %}<section class="cartao"><h2>{{ titulo }} ({{ itens|length }})</h2>
+{% for x in itens %}<div class="item">
+{% if tipo == 'candidatura' %}{% set n = x.etapa_desde|dias_desde %}<a href="{{ url_for('processo.ver', id_=x.id) }}"><b>{{ x.candidato.nome }}</b></a><small>{{ x.vaga.cargo }}, {{ x.vaga.unidade.nome }} · {{ x.etapa.nome }} há {{ n|dias }} (limite de {{ x.etapa.limite_dias }})</small>
+{% elif tipo == 'entrevista' %}<a href="{{ url_for('processo.ver', id_=x.candidatura_id) }}"><b>{{ x.candidatura.candidato.nome }}</b></a><small>{{ x.marcada_para|data_hora }} · {{ x.tipo_nome }} · {{ x.entrevistador.nome }}</small>
+{% elif tipo == 'documento' %}<a href="{{ url_for('processo.ver', id_=x[0].id, _anchor='documentos') }}"><b>{{ x[0].candidato.nome }}</b></a><small>Falta aprovar: {{ x[1]|join(', ') }}</small>
+{% else %}<a href="{{ url_for('vagas.ver', id_=x[0].id) }}"><b>{{ x[0].cargo }}, {{ x[0].unidade.nome }}</b></a><small>{{ x[1] }} em processo, mínimo de {{ x[0].minimo_candidatos }}</small>{% endif %}</div>{% endfor %}</section>
+{% else %}<p>Nada pendente com você.</p>{% endfor %}
+{% endblock %}

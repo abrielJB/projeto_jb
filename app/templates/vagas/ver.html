@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block titulo %}{{ v.cargo }}{% endblock %}
+{% block conteudo %}
+<div class="topo"><h1>{{ v.cargo }}</h1>{% if g.usuario.eh_rh %}<span><a class="botao" href="{{ url_for('vagas.editar', id_=v.id) }}">Editar</a> {% if v.situacao == 'aberta' %}<a class="botao principal" href="{{ url_for('processo.novo', vaga=v.id) }}">Inscrever candidato</a>{% endif %}</span>{% endif %}</div>
+<section class="cartao"><div class="numeros"><div><span>Unidade</span><b><a href="{{ url_for('unidades.ver', id_=v.unidade_id) }}">{{ v.unidade.nome }}</a></b></div><div><span>Situação</span><b>{{ v.situacao_nome }}</b></div><div><span>Contratados</span><b>{{ feitos }} de {{ v.quantidade }}</b></div>
+{% if v.situacao == 'aberta' %}<div><span>Aberta há (prazo de {{ v.prazo_dias }})</span><b class="{{ 'vermelho' if idade > v.prazo_dias }}">{{ idade|dias }}</b></div>{% endif %}</div>
+<p>Supervisor: {{ v.supervisor.nome if v.supervisor else 'não definido' }}. Responsável no RH: {{ v.responsavel_rh.nome }}.</p>{% if v.requisitos %}<h2>Requisitos</h2><p>{{ v.requisitos }}</p>{% endif %}</section>
+<div class="rola cartao"><table><thead><tr><th>Candidato</th><th>Etapa</th><th>Na etapa há</th><th>Situação</th></tr></thead><tbody>
+{% for c in lista %}<tr><td><a href="{{ url_for('processo.ver', id_=c.id) }}"><b>{{ c.candidato.nome }}</b></a></td><td>{{ c.etapa.nome }}</td><td>{% if c.situacao == 'em_processo' %}{% set n = c.etapa_desde|dias_desde %}<span class="{{ 'vermelho' if n > c.etapa.limite_dias }}">{{ n|dias }}</span>{% else %}–{% endif %}</td><td>{{ c.situacao_nome }}</td></tr>
+{% else %}<tr><td colspan="4">Nenhum candidato inscrito.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

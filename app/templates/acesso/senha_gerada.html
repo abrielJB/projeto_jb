@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block titulo %}Senha temporária{% endblock %}
+{% block conteudo %}
+<h1>Senha temporária de {{ u.nome }}</h1>
+<div class="cartao estreito"><p class="senha">{{ senha }}</p>
+<p><b>Copie agora: ela não será mostrada de novo.</b> No primeiro acesso, a pessoa cria a própria senha.</p>
+<a class="botao" href="{{ url_for('admin.usuarios') }}">Já copiei</a></div>
+{% endblock %}

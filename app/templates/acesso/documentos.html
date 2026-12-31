@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% import '_filtros.html' as m with context %}{% block titulo %}Documentos{% endblock %}
+{% macro opcoes(t) %}<label class="marcar"><input type="checkbox" name="obrigatorio" {{ 'checked' if not t or t.obrigatorio }}>Obrigatório</label><label class="marcar"><input type="checkbox" name="aceita_arquivo" {{ 'checked' if not t or t.aceita_arquivo }}>Aceita arquivo</label>{% endmacro %}
+{% block conteudo %}
+<h1>Administração</h1>{{ m.abas_config() }}<p>Lista provisória, até o RH confirmar. Não ative arquivo para exame: laudo é dado de saúde.</p>
+<form method="post" class="linha quebra"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="nome" maxlength="80" placeholder="Novo documento" aria-label="Novo documento" required>{{ opcoes(none) }}<button class="principal">Adicionar</button></form>
+{% for t in lista %}<form method="post" class="linha cartao quebra"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ t.id }}"><input name="nome" value="{{ t.nome }}" maxlength="80" aria-label="Nome" required>{{ opcoes(t) }}<label class="marcar"><input type="checkbox" name="ativo" {{ 'checked' if t.ativo }}>Em uso</label><button>Salvar</button></form>{% endfor %}
+{% endblock %}
